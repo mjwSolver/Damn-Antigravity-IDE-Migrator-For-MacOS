@@ -99,12 +99,8 @@ class DatabaseMigrator:
                             new_cursor.execute("INSERT OR REPLACE INTO ItemTable (key, value) VALUES (?, ?)", (key, old_val))
                         keys_inserted += 1
                 
-                # Check for secrets and essential Antigravity state keys
-                elif (
-                    key.startswith("secret://") or 
-                    "antigravity" in key.lower() or 
-                    key in ["colorThemeData", "editorFontInfo", "iconThemeData", "productIconThemeData"]
-                ):
+                # Copy or update all other keys to ensure full migration of layouts, terminal history, extensions, and chat session stores!
+                else:
                     if key not in new_data:
                         # Key is missing in new DB, copy it
                         logger.info(f"Copying key: {key}")

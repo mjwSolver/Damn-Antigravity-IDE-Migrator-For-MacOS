@@ -201,7 +201,23 @@ class FileMigrator:
             
         logger.info(f"Synchronizing Gemini data from {self.paths.old_gemini} to {self.paths.new_gemini}")
         
-        # Folder list to check and copy
+        # 1. Copy root Gemini state files (like agyhub_summaries_proto.pb, user_settings.pb)
+        try:
+            for item in os.listdir(self.paths.old_gemini):
+                old_item_path = os.path.join(self.paths.old_gemini, item)
+                new_item_path = os.path.join(self.paths.new_gemini, item)
+                if os.path.isfile(old_item_path):
+                    if item.startswith("."):  # skip hidden files like .DS_Store
+                        continue
+                    logger.info(f"Copying root Gemini file: {item}")
+                    if not self.dry_run:
+                        os.makedirs(self.paths.new_gemini, exist_ok=True)
+                        shutil.copy2(old_item_path, new_item_path)
+        except Exception as e:
+            logger.error(f"Failed to copy root Gemini files: {e}")
+            raise e
+
+        # 2. Synchronize Gemini sub-directories and overwrite existing files
         data_dirs = [
             "conversations", "brain", "prompting", "scratch", "context_state",
             "annotations", "browser_recordings", "html_artifacts", "implicit", "knowledge"
@@ -217,18 +233,16 @@ class FileMigrator:
                     if not self.dry_run:
                         os.makedirs(new_sub_path, exist_ok=True)
                         
-                # Copy items inside
+                # Copy items inside, overwriting existing files
                 for item in os.listdir(old_sub_path):
                     old_item_path = os.path.join(old_sub_path, item)
                     new_item_path = os.path.join(new_sub_path, item)
                     
                     if os.path.isdir(old_item_path):
-                        if not os.path.exists(new_item_path):
-                            logger.info(f"Copying folder: {os.path.join(sub_dir, item)}")
-                            if not self.dry_run:
-                                shutil.copytree(old_item_path, new_item_path)
+                        logger.info(f"Copying folder: {os.path.join(sub_dir, item)}")
+                        if not self.dry_run:
+                            shutil.copytree(old_item_path, new_item_path, dirs_exist_ok=True)
                     else:
-                        if not os.path.exists(new_item_path):
-                            logger.info(f"Copying file: {os.path.join(sub_dir, item)}")
-                            if not self.dry_run:
-                                shutil.copy2(old_item_path, new_item_path)
+                        logger.info(f"Copying file: {os.path.join(sub_dir, item)}")
+                        if not self.dry_run:
+                            shutil.copy2(old_item_path, new_item_path)

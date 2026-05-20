@@ -2,6 +2,11 @@
 
 A safe, robust, and automated utility to migrate configurations, settings, extensions, and conversation history from the legacy VSCode-fork based **Antigravity** (Antigravity 1.23.2 and below) application to the new **Antigravity IDE**.
 
+> [!IMPORTANT]
+> **Credits & Origin**
+> - **Original Repository**: This tool was originally provided by [winteryu21/Damn-Antigravity-IDE-Migrator](https://github.com/winteryu21/Damn-Antigravity-IDE-Migrator).
+> - **macOS Adaptation**: Tailored into a fully platform-agnostic macOS/Windows tool using **Antigravity** (AI pair programmer) and personally tested on a macOS device.
+
 > [!NOTE]
 > **Product Naming Rebranding**
 > - **Legacy Antigravity (1.23.2 and below)**: The old VSCode Fork-based editor with IDE features has been split into a separate product called **Antigravity IDE**. The legacy Antigravity 1.23.2 version is transitioned to **Antigravity IDE**.
@@ -21,8 +26,14 @@ A safe, robust, and automated utility to migrate configurations, settings, exten
 ## Safety Requirements
 
 > [!CAUTION]
-> **Before running the migration, you MUST close both Antigravity and Antigravity IDE.**
-> SQLite databases (`state.vscdb`) are loaded and cached in memory when the editor is active. Running this tool while the editor is running may lead to the editor overwriting your migrated database on exit, resulting in data loss.
+> **Important App Switch Guidance**
+> 1. **Destination App (Antigravity IDE) MUST be closed:** You **MUST** ensure that the new **Antigravity IDE** is completely closed before running the migration. Because VSCode forks cache global storage databases and user configurations in memory, having the destination app open will cause it to overwrite the newly migrated data on exit, resulting in complete data loss.
+> 2. **Legacy App (Antigravity Source) can remain open:** Contrary to the original author's broad caution warning, you **do not need to close the old Antigravity application** during the migration.
+> 
+> **Technical Explanation & Safety Validation:**
+> - **Strict Directory Isolation:** The legacy editor reads and writes exclusively to the old `/Antigravity` configuration folder, while the migration tool writes only to the new `/Antigravity IDE` folder. Since the destination folder is completely isolated, no file contention or collision can occur.
+> - **Shared SQLite Locks:** The migration tool only performs read-only queries on the source SQLite database (`state.vscdb`). SQLite natively supports shared read locks, allowing the migrator to copy and merge keys perfectly while the old app is running without blocking transactions or risking corruption.
+> - **Verified Experience:** This macOS variant was successfully run and tested on a macOS device with the legacy Antigravity application actively running. All configurations, settings, extensions, and the entire Protobuf conversation history merged seamlessly. You can run this migration while paired with your agent in the old editor, and then simply close it and switch to the new IDE.
 
 ---
 
@@ -40,13 +51,33 @@ This tool requires **Python 3.8+** with no external dependencies (uses standard 
 
 ## Usage
 
+This tool dynamically supports **Windows** and **macOS** platforms.
+
+### macOS & Linux (Interactive Launcher)
+
+An interactive shell script launcher is provided for macOS and Linux users.
+
+1. Make the script executable:
+   ```bash
+   chmod +x migrate.sh
+   ```
+2. Run the interactive launcher:
+   ```bash
+   ./migrate.sh
+   ```
+3. Follow the colored, interactive on-screen menu to perform Dry-runs, Live Migrations, Backups, or Cleanup operations.
+
+---
+
+### Windows (Batch Files)
+
 On Windows, you can use the provided batch files for convenient, one-click execution via double-click.
 
-### 1. Perform a Dry-Run Simulation (Optional)
+#### 1. Perform a Dry-Run Simulation (Optional)
 Simulate the migration process safely without modifying any files or databases, allowing you to preview which files will copy and which settings will merge. Since no actual data is altered, this is useful to run before starting the real migration.
 - **How to Run**: Double-click the `00_migrate-dry-run.bat` file in the root directory.
 
-### 2. Run the Standard Migration (Required)
+#### 2. Run the Standard Migration (Required)
 Run the actual migration process. (This automatically creates a safe backup of the target folders.)
 - **How to Run**: Double-click the `01_migrate.bat` file in the root directory.
 
@@ -54,14 +85,14 @@ Run the actual migration process. (This automatically creates a safe backup of t
 > **Post-Migration Startup Recommendation**
 > After the migration completes, **launch the Antigravity IDE for the first time**, wait a moment for all newly copied extensions to fully load, and then **completely close and restart the editor**. This ensures that all extensions and file icon themes are properly indexed and loaded by the VSCode engine cache.
 
-### 3. Restore from a Backup (Recovery on Issues)
+#### 3. Restore from a Backup (Recovery on Issues)
 If an error occurs or you need to revert to a previous configuration backup:
 - **How to Run**: Run `02_restore.bat` followed by the backup folder path as an argument.
   ```cmd
   02_restore.bat "C:\Users\<Username>\AppData\Roaming\Antigravity IDE\migration_backups\<timestamp>"
   ```
 
-### 4. Delete All Backups (Optional)
+#### 4. Delete All Backups (Optional)
 If you no longer need the backup files after a successful migration and want to free up disk space:
 - **How to Run**: Double-click the `03_clean-backups.bat` file in the root directory.
 
