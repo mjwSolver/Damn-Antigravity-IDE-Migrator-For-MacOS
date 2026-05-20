@@ -123,4 +123,4 @@ python -m unittest tests/test_migration.py
 
 ## 라이선스
 
-이 프로젝트는 [MIT License](file:///d:/Dev/Damn-Antigravity-Converstation-Restore/LICENSE) 라이선스 하에 배포 및 사용이 가능합니다. 자세한 사항은 [LICENSE](file:///d:/Dev/Damn-Antigravity-Converstation-Restore/LICENSE) 파일을 참조하세요.
+이 프로젝트는 [MIT License](LICENSE) 라이선스 하에 배포 및 사용이 가능합니다. 자세한 사항은 [LICENSE](LICENSE) 파일을 참조하세요.

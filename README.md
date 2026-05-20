@@ -34,8 +34,14 @@ A safe, robust, and automated utility to migrate configurations, settings, exten
 > - **Strict Directory Isolation:** The legacy editor reads and writes exclusively to the old `/Antigravity` configuration folder, while the migration tool writes only to the new `/Antigravity IDE` folder. Since the destination folder is completely isolated, no file contention or collision can occur.
 > - **Shared SQLite Locks:** The migration tool only performs read-only queries on the source SQLite database (`state.vscdb`). SQLite natively supports shared read locks, allowing the migrator to copy and merge keys perfectly while the old app is running without blocking transactions or risking corruption.
 > - **Verified Experience:** This macOS variant was successfully run and tested on a macOS device with the legacy Antigravity application actively running. All configurations, settings, extensions, and the entire Protobuf conversation history merged seamlessly. You can run this migration while paired with your agent in the old editor, and then simply close it and switch to the new IDE.
-
----
+>
+> [!WARNING]
+> **Known Limitation: Stored Chat Migration Hurdles**
+> Despite our best, rigorous refactoring efforts using **Gemini 3.5** (detailed in [JOURNEY.md](JOURNEY.md)), a partial database limitation exists:
+> - **Fully Migrated**: Workspace themes, settings, extensions, and older historical chat conversations (**older than 2 weeks**) migrate successfully.
+> - **Stubborn/Non-Migratable**: Several **recent chats** (created within the last 2 weeks) may fail to load in the new IDE. This is suspected to be caused by active WAL journaling transactions or schema layout changes in recent active conversation states.
+>
+> ---
 
 ## Installation & Prerequisites
 
@@ -52,6 +58,17 @@ This tool requires **Python 3.8+** with no external dependencies (uses standard 
 ## Usage
 
 This tool dynamically supports **Windows** and **macOS** platforms.
+
+### macOS & Linux (Quick One-Line Direct Run)
+
+If you want to run the migration instantly from the repository root:
+```bash
+PYTHONPATH=. python3 -m src.main
+```
+If you wish to run a safe simulation (Dry-Run) first:
+```bash
+PYTHONPATH=. python3 -m src.main --dry-run --verbose
+```
 
 ### macOS & Linux (Interactive Launcher)
 
@@ -154,4 +171,4 @@ python -m unittest tests/test_migration.py
 
 ## License
 
-This project is licensed under the [MIT License](file:///d:/Dev/Damn-Antigravity-Converstation-Restore/LICENSE) - see the [LICENSE](file:///d:/Dev/Damn-Antigravity-Converstation-Restore/LICENSE) file for details.
+This project is licensed under the [MIT License](LICENSE) - see the [LICENSE](LICENSE) file for details.
